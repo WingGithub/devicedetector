@@ -36,6 +36,17 @@ var deviceTypes = map[string]int{
 	`peripheral`:            DEVICE_TYPE_PERIPHERAL,
 }
 
+var deviceTypeIds = make(map[int]string, len(deviceTypes))
+
+func init() {
+	for k, v := range deviceTypes {
+		deviceTypeIds[v] = k
+	}
+	if len(deviceTypeIds) != len(deviceTypes) {
+		panic("duplicate device type")
+	}
+}
+
 // Known device brands
 // Note: Before using a new brand in on of the regex files, it needs to be added here
 var deviceBrands = map[string]string{
@@ -2138,6 +2149,17 @@ var deviceBrands = map[string]string{
 	`XX`: `Unknown`,
 }
 
+var deviceBrandIds = make(map[string]string, len(deviceBrands))
+
+func init() {
+	for k, v := range deviceBrands {
+		deviceBrandIds[v] = k
+	}
+	if len(deviceBrandIds) != len(deviceBrandIds) {
+		panic("duplicate device brands")
+	}
+}
+
 // Returns names of all available device types
 func GetAvailableDeviceTypeNames() []string {
 	keys := make([]string, 0, len(deviceTypes))
@@ -2149,12 +2171,8 @@ func GetAvailableDeviceTypeNames() []string {
 
 // Returns the name of the given device type
 func GetDeviceName(deviceType int) string {
-	for k, v := range deviceTypes {
-		if v == deviceType {
-			return k
-		}
-	}
-	return ""
+	deviceName := deviceTypeIds[deviceType]
+	return deviceName
 }
 
 func GetDeviceType(deviceName string) int {
@@ -2171,19 +2189,14 @@ func GetFullName(brandId string) string {
 }
 
 func GetShortName(name string) string {
-	for k, v := range deviceBrands {
-		if v == name {
-			return k
-		}
+	shortName, ok := deviceBrandIds[name]
+	if !ok {
+		shortName = name
 	}
-	return name
+	return shortName
 }
 
 func FindBrand(key string) string {
-	for k, v := range deviceBrands {
-		if v == key {
-			return k
-		}
-	}
-	return ""
+	brand := deviceBrandIds[key]
+	return brand
 }
